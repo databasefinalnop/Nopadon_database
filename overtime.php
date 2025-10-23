@@ -10,7 +10,7 @@ if (empty($_SESSION['adminid'])) {
 include("connect_db.php");
 $adminid = $_SESSION['adminid'];
 
-$sql = "SELECT ot.OTID, ot.Dates, ot.OTMin, ot.OTAmount, employee.EmployeeID, employee.FirstName
+$sql = "SELECT ot.OTID, ot.Dates, ot.OTMin, ot.OTAmount, employee.EmployeeID, employee.FirstName,employee.Lastname
 FROM ot
 JOIN employee ON ot.EmployeeID = employee.EmployeeID";
 $result = $conn->query($sql);
@@ -144,7 +144,7 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
             <thead>
                 <tr>
                     <th>รหัส</th>
-                    <th>ชื่อ</th>
+                    <th>ชื่อ-นามสกุล</th>
                     <th>วันที่</th>
                     <th>ชั่วโมง</th>
                     <th>จำนวนเงิน (฿)</th>
@@ -160,7 +160,7 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
                     <?php foreach ($rows as $r): ?>
                         <tr>
                             <td><?= htmlspecialchars($r['EmployeeID']) ?></td>
-                            <td><?= htmlspecialchars($r['FirstName']) ?></td>
+                              <td><?= htmlspecialchars($r['FirstName'] . ' ' . $r['Lastname']) ?></td>
                             <td><?= htmlspecialchars($r['Dates']) ?></td>
                             <td><?= htmlspecialchars($r['OTMin']) ?></td>
                             <td><?= number_format($r['OTAmount'], 2) ?> ฿</td>

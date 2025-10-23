@@ -12,26 +12,46 @@ include("connect_db.php");
 $adminid = $_SESSION['adminid'];
 $errors = [];
 
+// ฟังก์ชันตรวจสอบวันหยุดนักขัตฤกษ์
+function isHoliday($date) {
+    $holidays = [
+        '2025-01-01', '2025-04-13', '2025-04-14', // ตัวอย่างวันหยุด
+        '2025-12-05', '2025-12-10'
+    ];
+    return in_array($date, $holidays);
+}
+
 // POST: บันทึก OT
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $OTID = trim($_POST['OTID'] ?? '');
     $EmployeeID = trim($_POST['EmployeeID'] ?? '');
     $Dates = trim($_POST['Dates'] ?? '');
     $OTMin = trim($_POST['OTMin'] ?? '');
-    $OTAmount = trim($_POST['OTAmount'] ?? '');
 
-    if ($OTID === '')
-        $errors[] = 'กรุณากรอก OTID';
-    if ($EmployeeID === '')
-        $errors[] = 'กรุณาเลือกพนักงาน';
-    if ($Dates === '')
-        $errors[] = 'กรุณากรอกวันที่ OT';
-    if (!is_numeric($OTMin))
-        $errors[] = 'OT นาทีต้องเป็นตัวเลข';
-    if (!is_numeric($OTAmount))
-        $errors[] = 'จำนวนเงิน OT ต้องเป็นตัวเลข';
+    // ตรวจสอบค่า input
+    if ($OTID === '') $errors[] = 'กรุณากรอก OTID';
+    if ($EmployeeID === '') $errors[] = 'กรุณาเลือกพนักงาน';
+    if ($Dates === '') $errors[] = 'กรุณากรอกวันที่ OT';
+    if (!is_numeric($OTMin)) $errors[] = 'OT นาทีต้องเป็นตัวเลข';
 
     if (empty($errors)) {
+        // แปลง OTMin เป็นชั่วโมง (รองรับเศษชั่วโมง)
+        $OTHours = $OTMin / 60;
+
+        // ตรวจสอบประเภทวัน
+        $weekday = date('N', strtotime($Dates)); // 1=Mon ... 7=Sun
+        if (isHoliday($Dates)) {
+            $rate = 250; // วันหยุดนักขัตฤกษ์
+        } elseif ($weekday >= 6) {
+            $rate = 200; // เสาร์–อาทิตย์
+        } else {
+            $rate = 150; // จันทร์–ศุกร์
+        }
+
+        // คำนวณจำนวนเงิน OT
+        $OTAmount = round($OTHours * $rate, 2);
+
+        // บันทึกลง DB
         $sql = "INSERT INTO ot (OTID, EmployeeID, Dates, OTMin, OTAmount) VALUES (?, ?, ?, ?, ?)";
         $stmt = $conn->prepare($sql);
         if ($stmt) {
@@ -56,6 +76,8 @@ if ($res) {
     $employees = $res->fetch_all(MYSQLI_ASSOC);
 }
 ?>
+
+
 <!DOCTYPE html>
 <html lang="th">
 
@@ -227,12 +249,21 @@ if ($res) {
                 <label>วันที่ OT</label>
                 <input type="date" name="Dates" value="<?= htmlspecialchars($_POST['Dates'] ?? '', ENT_QUOTES) ?>">
 
-                <label>จำนวน OT (นาที)</label>
-                <input type="number" name="OTMin" value="<?= htmlspecialchars($_POST['OTMin'] ?? '', ENT_QUOTES) ?>">
+               <label>จำนวน OT (นาที)</label>
+<input type="number" name="OTMin" value="<?= htmlspecialchars($_POST['OTMin'] ?? '', ENT_QUOTES) ?>">
 
-                <label>จำนวนเงิน OT (บาท)</label>
-                <input type="number" step="0.01" name="OTAmount"
-                    value="<?= htmlspecialchars($_POST['OTAmount'] ?? '', ENT_QUOTES) ?>">
+<!-- <label>จำนวนเงิน OT (บาท)</label>
+<input type="text" value="<?php
+    if (!empty($_POST['OTMin']) && !empty($_POST['Dates']) && is_numeric($_POST['OTMin'])) {
+        $OTHours = $_POST['OTMin']/60;
+        $weekday = date('N', strtotime($_POST['Dates']));
+        if (isHoliday($_POST['Dates'])) $rate=250;
+        elseif ($weekday>=6) $rate=200;
+        else $rate=150;
+        echo round($OTHours*$rate,2);
+    }
+?>" readonly> -->
+
 
                 <div style="margin-top:14px;">
                     <button type="submit" class="btn">บันทึก OT</button>
