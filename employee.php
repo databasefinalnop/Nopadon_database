@@ -30,60 +30,75 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 
     <style>
         :root {
-            --bg: #f4f7fb;
+            --bg: #f7f9fc;
             --card: #ffffff;
             --accent: #0b63d4;
             --muted: #65738a;
+            --primary: #007bff;
+            --white: #ffffff;
+            --text-dark: #222;
+            --text-muted: #666;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
             font-family: 'Kanit', sans-serif;
         }
 
         body {
-            margin: 0;
             background: var(--bg);
-            color: #12222b;
+            color: var(--text-dark);
         }
 
         .sidebar {
-            width: 220px;
-            background: #fff;
-            border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            width: 240px;
+            background: var(--white);
             position: fixed;
-            left: 20px;
-            top: 20px;
-            bottom: 20px;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 24px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
         .sidebar h2 {
-            font-size: 18px;
-            margin-top: 0;
-            margin-bottom: 16px;
-            color: var(--accent);
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 10px;
         }
 
         .sidebar a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 10px;
             text-decoration: none;
-            color: #222;
-            padding: 8px 10px;
+            color: var(--text-dark);
+            padding: 10px 12px;
             border-radius: 8px;
-            margin-bottom: 6px;
             transition: 0.2s;
         }
 
         .sidebar a:hover {
-            background: var(--accent);
+            background: var(--primary);
             color: #fff;
         }
 
         .main {
             margin-left: 260px;
-            padding: 20px;
+            padding: 30px 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
         }
 
         h1 {
@@ -152,17 +167,8 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 <body>
     <div class="sidebar">
         <h2>เมนูหลัก</h2>
-        <a href="admin_dashboard.php">🏠 Dashboard</a>
-        <a href="employee.php">👥 จัดการพนักงาน</a>
-        <a href="attendance.php">⏰ เวลาเข้างาน</a>
-        <a href="overtime.php">💼 โอที</a>
-        <a href="bonus.php">🎁 โบนัส</a>
-        <a href="insurance.php">🩺 ประกัน</a>
-        <a href="reports.php">📊 รายงาน</a>
-        <a href="settings.php">⚙️ ตั้งค่า</a>
-        <a href="logout.php">🚪 ออกจากระบบ</a>
+        <?php include("nav.php"); ?>
     </div>
-
     <div class="main">
         <div class="d-flex justify-content-between align-items-center">
             <h1>จัดการข้อมูลพนักงาน</h1>
@@ -204,10 +210,11 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
                             <td><?= htmlspecialchars($r['Workstart']) ?></td>
                             <td><?= htmlspecialchars($r['WorkEnd']) ?></td>
                             <td>
-                                <a href="form_update_Emp.php?EmployeeID=<?= urlencode($r['EmployeeID']) ?>" class="btn btn-sm btn-warning text-white">แก้ไข</a>
+                                <a href="form_update_Emp.php?EmployeeID=<?= urlencode($r['EmployeeID']) ?>"
+                                    class="btn btn-sm btn-warning text-white">แก้ไข</a>
                                 <a href="employee_delete.php?EmployeeID=<?= urlencode($r['EmployeeID']) ?>"
-                                   class="btn btn-sm btn-danger text-white"
-                                   onclick="return confirm('ยืนยันการลบพนักงาน <?= addslashes(htmlspecialchars($r['FirstName'] . ' ' . $r['Lastname'])) ?> ?')">ลบ</a>
+                                    class="btn btn-sm btn-danger text-white"
+                                    onclick="return confirm('ยืนยันการลบพนักงาน <?= addslashes(htmlspecialchars($r['FirstName'] . ' ' . $r['Lastname'])) ?> ?')">ลบ</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -216,4 +223,5 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
         </table>
     </div>
 </body>
+
 </html>

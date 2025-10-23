@@ -43,6 +43,43 @@ $admin = $result->fetch_assoc();
             color: #12222b;
         }
 
+        .sidebar {
+            width: 240px;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 24px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #FFFFFF;
+        }
+
+        .sidebar h2 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-dark);
+            padding: 10px 12px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
         .container {
             max-width: 800px;
             margin: 40px auto;
@@ -57,8 +94,10 @@ $admin = $result->fetch_assoc();
         }
 
         h2 {
-            margin-bottom: 16px;
+            margin-bottom: 24px;
             color: var(--accent);
+            justify-content: center;
+            display: flex;
         }
 
         .info {
@@ -96,13 +135,41 @@ $admin = $result->fetch_assoc();
         .btn.secondary {
             background: #6c757d;
         }
+
+        .img-profile {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto;
+            border: #4b5256ff 2px solid;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .img-profile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
     </style>
 </head>
 
 <body>
     <div class="container">
+        <div class="sidebar">
+            <h2>เมนูหลัก</h2>
+            <?php include("nav.php"); ?>
+        </div>
         <div class="card">
             <h2>ข้อมูลโปรไฟล์ผู้ดูแลระบบ</h2>
+            <div class="img-profile">
+                <img src="<?= htmlspecialchars($admin['image'] ?? 'default.png') ?>" alt="Profile Picture"
+                    class="profile-img">
+            </div>
 
             <div class="info">
                 <label>ชื่อ-นามสกุล:</label>
@@ -115,7 +182,7 @@ $admin = $result->fetch_assoc();
                 <label>ชื่อผู้ใช้:</label>
                 <div><?= htmlspecialchars($admin['adminid'] ?? '-') ?></div>
 
-                
+
             </div>
 
             <div class="actions">

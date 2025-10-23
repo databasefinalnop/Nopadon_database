@@ -24,21 +24,62 @@ if ($bonus_enabled) {
     <title>คำนวณโบนัส</title>
     <link href="https://fonts.googleapis.com/css2?family=Kanit&display=swap" rel="stylesheet">
     <style>
-        body {
+        :root {
+            --primary: #007bff;
+            --bg: #f7f9fc;
+            --white: #ffffff;
+            --text-dark: #222;
+            --text-muted: #666;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
             font-family: 'Kanit', sans-serif;
-            background: #f4f7fb;
-            margin: 0
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-dark);
         }
 
         .sidebar {
-            width: 220px;
+            width: 240px;
+            background: var(--white);
             position: fixed;
-            left: 16px;
-            top: 16px;
-            bottom: 16px;
-            background: #fff;
-            padding: 14px;
-            border-radius: 10px
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 24px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #FFFFFF;
+        }
+
+        .sidebar h2 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-dark);
+            padding: 10px 12px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: var(--primary);
+            color: #fff;
         }
 
         .main {
@@ -73,15 +114,15 @@ if ($bonus_enabled) {
 
 <body>
     <div class="sidebar">
-        <h3>เมนูหลัก</h3>
-        <a href="admin_dashboard.php">🏠 Dashboard</a><br>
-        <a href="bonus.php">🎁 โบนัส</a><br>
-    </div>
+        <h2>เมนูหลัก</h2>
+        <?php include("nav.php"); ?>
+    </div>php">⚙️ ตั้งค่า</a><br>
     <div class="main">
         <h1>คำนวณโบนัส</h1>
         <div class="note">
             <p>ยอดรายได้บริษัท: <?php echo number_format($company_revenue); ?> ฿ | เป้าหมาย:
-                <?php echo number_format($company_target); ?> ฿</p>
+                <?php echo number_format($company_target); ?> ฿
+            </p>
             <p>ผลลัพธ์: <?php echo $bonus_enabled ? 'เกินเป้า — คำนวณโบนัสแล้ว' : 'ไม่ถึงเป้า — ไม่มีโบนัส'; ?></p>
         </div>
 

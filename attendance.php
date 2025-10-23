@@ -27,44 +27,60 @@ function diff_minutes($a, $b)
     <link href="https://fonts.googleapis.com/css2?family=Kanit&display=swap" rel="stylesheet">
     <style>
         /* ใช้สไตล์เดียวกับไฟล์อื่น ๆ (ย่อ/กระชับ) */
-        body {
-            font-family: 'Kanit', sans-serif;
-            background: #f4f7fb;
-            margin: 0
+        :root {
+            --primary: #007bff;
+            --bg: #f7f9fc;
+            --white: #ffffff;
+            --text-dark: #222;
+            --text-muted: #666;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
-        .sidebar {
-            width: 220px;
-            background: #fff;
-            border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Kanit', sans-serif;
+        }
+        body {
+           background: var(--bg);
+            color: var(--text-dark);
+        }
+
+         .sidebar {
+            width: 240px;
+            background: var(--white);
             position: fixed;
-            left: 20px;
-            top: 20px;
-            bottom: 20px
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 24px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
         .sidebar h2 {
-            font-size: 18px;
-            margin-top: 0;
-            margin-bottom: 16px;
-            color: var(--accent)
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 10px;
         }
 
         .sidebar a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 10px;
             text-decoration: none;
-            color: #222;
-            padding: 8px 10px;
+            color: var(--text-dark);
+            padding: 10px 12px;
             border-radius: 8px;
-            margin-bottom: 6px;
-            transition: 0.2s
+            transition: 0.2s;
         }
 
         .sidebar a:hover {
-            background: var(--accent);
-            color: #fff
+            background: var(--primary);
+            color: #fff;
         }
 
         .main {
@@ -109,23 +125,18 @@ function diff_minutes($a, $b)
             color: #fff;
             padding: 8px 12px;
             border-radius: 6px;
-            text-decoration: none
+            text-decoration: none;
+            margin-top: 1rem;
+            display: inline-block;
         }
     </style>
 </head>
 
 <body>
     <div class="sidebar">
-        <h3>เมนูหลัก</h3>
-        <a href="admin_dashboard.php">🏠 Dashboard</a><br>
-        <a href="employee.php">👥 จัดการพนักงาน</a><br>
-        <a href="attendance.php">⏰ เวลาเข้างาน</a><br>
-        <a href="overtime.php">💼 โอที</a><br>
-        <a href="bonus.php">🎁 โบนัส</a><br>
-        <a href="insurance.php">🩺 ประกัน</a><br>
-        <a href="reports.php">📊 รายงาน</a><br>
-        <a href="settings.php">⚙️ ตั้งค่า</a><br>
-    </div>
+            <h2>เมนูหลัก</h2>
+            <?php include("nav.php"); ?>
+        </div>
 
     <div class="main">
         <h1>จัดการเวลาเข้างาน</h1>
