@@ -4,6 +4,7 @@ $menu_items = [
     ["title" => "หน้าหลัก", "link" => "./home.php", "icon" => "🏠"],
     ['title' => 'จัดการข้อมูลพนักงาน', 'link' => './employee.php', 'icon' => '👥'],
     ['title' => 'จัดการเวลาเข้างาน', 'link' => './attendance.php', 'icon' => '⏰'],
+    ['title' => 'จัดการวันลา', 'link' => './absence.php', 'icon' => '❌'],
     ['title' => 'จัดการโอที', 'link' => './overtime.php', 'icon' => '💼'],
     ['title' => 'คำนวณโบนัส', 'link' => './bonus.php', 'icon' => '🎁'],
     ['title' => 'หักค่าประกัน', 'link' => './insurance.php', 'icon' => '🩺'],
