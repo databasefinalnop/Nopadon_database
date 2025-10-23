@@ -113,38 +113,41 @@ if (!$employee && $_SERVER['REQUEST_METHOD'] !== 'POST') {
             color: #12222b
         }
 
-        .sidebar {
-            width: 220px;
-            background: #fff;
-            border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+         .sidebar {
+            width: 240px;
+            background: var(--white);
             position: fixed;
-            left: 20px;
-            top: 20px;
-            bottom: 20px
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 24px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #FFFFFF;
         }
 
         .sidebar h2 {
-            font-size: 18px;
-            margin-top: 0;
-            margin-bottom: 16px;
-            color: var(--accent)
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 10px;
         }
 
         .sidebar a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 10px;
             text-decoration: none;
-            color: #222;
-            padding: 8px 10px;
+            color: var(--text-dark);
+            padding: 10px 12px;
             border-radius: 8px;
-            margin-bottom: 6px;
-            transition: 0.2s
+            transition: 0.2s;
         }
 
         .sidebar a:hover {
-            background: var(--accent);
-            color: #fff
+            background: var(--primary);
+            color: #fff;
         }
 
         .main {
@@ -210,17 +213,9 @@ if (!$employee && $_SERVER['REQUEST_METHOD'] !== 'POST') {
 </head>
 <body>
     <div class="sidebar">
-        <h2>เมนูหลัก</h2>
-        <a href="admin_dashboard.php">🏠 Dashboard</a>
-        <a href="employee.php">👥 จัดการพนักงาน</a>
-        <a href="attendance.php">⏰ เวลาเข้างาน</a>
-        <a href="overtime.php">💼 โอที</a>
-        <a href="bonus.php">🎁 โบนัส</a>
-        <a href="insurance.php">🩺 ประกัน</a>
-        <a href="reports.php">📊 รายงาน</a>
-        <a href="settings.php">⚙️ ตั้งค่า</a>
-        <a href="logout.php">🚪 ออกจากระบบ</a>
-    </div>
+            <h2>เมนูหลัก</h2>
+            <?php include("nav.php"); ?>
+        </div>
 
     <div class="main">
         <h1>แก้ไขข้อมูลพนักงาน</h1>

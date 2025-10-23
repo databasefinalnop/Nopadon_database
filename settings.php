@@ -15,51 +15,60 @@
             --card: #ffffff;
             --accent: #0b63d4;
             --muted: #65738a;
+            --primary: #007bff;
+            --white: #ffffff;
+            --text-dark: #222;
+            --text-muted: #666;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
-            font-family: 'Kanit', sans-serif
+            font-family: 'Kanit', sans-serif;
         }
 
         body {
-            margin: 0;
             background: var(--bg);
-            color: #12222b
+            color: var(--text-dark);
         }
 
         .sidebar {
-            width: 220px;
-            background: #fff;
-            border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            width: 240px;
+            background: var(--white);
             position: fixed;
-            left: 20px;
-            top: 20px;
-            bottom: 20px
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 24px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #FFFFFF;
         }
 
         .sidebar h2 {
-            font-size: 18px;
-            margin-top: 0;
-            margin-bottom: 16px;
-            color: var(--accent)
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 10px;
         }
 
         .sidebar a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 10px;
             text-decoration: none;
-            color: #222;
-            padding: 8px 10px;
+            color: var(--text-dark);
+            padding: 10px 12px;
             border-radius: 8px;
-            margin-bottom: 6px;
-            transition: 0.2s
+            transition: 0.2s;
         }
 
         .sidebar a:hover {
-            background: var(--accent);
-            color: #fff
+            background: var(--primary);
+            color: #fff;
         }
 
         .main {
@@ -108,16 +117,8 @@
 <body>
     <div class="sidebar">
         <h2>เมนูหลัก</h2>
-        <a href="admin_dashboard.php">🏠 Dashboard</a>
-        <a href="employee.php">👥 พนักงาน</a>
-        <a href="attendance.php">⏰ เวลาเข้างาน</a>
-        <a href="overtime.php">💼 โอที</a>
-        <a href="bonus.php">🎁 โบนัส</a>
-        <a href="insurance.php">🩺 ประกัน</a>
-        <a href="reports.php">📊 รายงาน</a>
-        <a href="settings.php">⚙️ ตั้งค่า</a>
-        <a href="logout.php">🚪 ออกจากระบบ</a>
-    </div>
+        <?php include("nav.php"); ?>
+    </div>php">⚙️ ตั้งค่า</a><br>
 
     <div class="main">
         <h1>ตั้งค่าระบบ</h1>

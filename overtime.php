@@ -25,22 +25,62 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
     <title>จัดการโอที</title>
     <link href="https://fonts.googleapis.com/css2?family=Kanit&display=swap" rel="stylesheet">
     <style>
-        body {
+        :root {
+            --primary: #007bff;
+            --bg: #f7f9fc;
+            --white: #ffffff;
+            --text-dark: #222;
+            --text-muted: #666;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
             font-family: 'Kanit', sans-serif;
-            background: #f4f7fb;
-            margin: 0
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-dark);
         }
 
         .sidebar {
-            width: 220px;
+            width: 240px;
+            background: var(--white);
             position: fixed;
-            left: 16px;
-            top: 16px;
-            bottom: 16px;
-            background: #fff;
-            padding: 14px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, .05)
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 24px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #FFFFFF;
+        }
+
+        .sidebar h2 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-dark);
+            padding: 10px 12px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: var(--primary);
+            color: #fff;
         }
 
         .main {
@@ -78,25 +118,25 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
             color: #fff;
             padding: 8px 12px;
             border-radius: 6px;
-            text-decoration: none
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
         }
     </style>
 </head>
 
 <body>
     <div class="sidebar">
-        <h3>เมนูหลัก</h3>
-        <a href="admin_dashboard.php">🏠 Dashboard</a><br>
-        <a href="overtime.php">💼 โอที</a><br>
-        <a href="attendance.php">⏰ เวลาเข้างาน</a><br>
+        <h2>เมนูหลัก</h2>
+        <?php include("nav.php"); ?>
     </div>
     <div class="main">
         <h1>จัดการโอที</h1>
-        <div class="card">
-            <!-- <strong>อัตราโอที:</strong> <?php echo number_format($ot_rate); ?> ฿/ชั่วโมง &nbsp; | &nbsp;
+        <!-- <div class="card">
+            <strong>อัตราโอที:</strong> <?php echo number_format($ot_rate); ?> ฿/ชั่วโมง &nbsp; | &nbsp;
             <strong>รวมชั่วโมง:</strong> <?php echo $total_ot_hours; ?> ชม. &nbsp; | &nbsp;
-            <strong>รวมยอดโอที:</strong> <?php echo number_format($total_ot_pay); ?> ฿ -->
-        </div>
+            <strong>รวมยอดโอที:</strong> <?php echo number_format($total_ot_pay); ?> ฿
+        </div> -->
 
         <a class="btn" href="insertOT.php">+ บันทึกโอทีใหม่</a>
 
@@ -112,7 +152,7 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
                 </tr>
             </thead>
             <tbody>
-            <?php if (empty($rows)): ?>
+                <?php if (empty($rows)): ?>
                     <tr>
                         <td colspan="9" class="text-center">ไม่มีข้อมูลพนักงาน</td>
                     </tr>
@@ -120,15 +160,16 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
                     <?php foreach ($rows as $r): ?>
                         <tr>
                             <td><?= htmlspecialchars($r['EmployeeID']) ?></td>
-                            <td><?= htmlspecialchars($r['FirstName'] ) ?></td>
+                            <td><?= htmlspecialchars($r['FirstName']) ?></td>
                             <td><?= htmlspecialchars($r['Dates']) ?></td>
                             <td><?= htmlspecialchars($r['OTMin']) ?></td>
                             <td><?= number_format($r['OTAmount'], 2) ?> ฿</td>
                             <td>
-                                <a href="form_update_ot.php?OTID=<?= urlencode($r['OTID']) ?>" class="btn btn-sm btn-warning text-white">แก้ไข</a>
+                                <a href="form_update_ot.php?OTID=<?= urlencode($r['OTID']) ?>"
+                                    class="btn btn-sm btn-warning text-white">แก้ไข</a>
                                 <a href="overtime_delete.php?OTID=<?= urlencode($r['OTID']) ?>"
-                                   class="btn btn-sm btn-danger text-white"
-                                   onclick="return confirm('ยืนยันการลบข้อมูล ot <?= addslashes(htmlspecialchars($r['EmployeeID'] . ' ' . $r['FirstName'])) ?> ?')">ลบ</a>
+                                    class="btn btn-sm btn-danger text-white"
+                                    onclick="return confirm('ยืนยันการลบข้อมูล ot <?= addslashes(htmlspecialchars($r['EmployeeID'] . ' ' . $r['FirstName'])) ?> ?')">ลบ</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
