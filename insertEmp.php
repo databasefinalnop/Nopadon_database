@@ -10,14 +10,24 @@ if (empty($_SESSION['adminid'])) {
 include("connect_db.php"); // เชื่อมต่อฐานข้อมูล
 
 $adminid = $_SESSION['adminid'];
-
 $errors = [];
+
+// 📌 ดึงข้อมูลแผนกทั้งหมดจากตาราง department เพื่อเอาไปใส่ dropdown
+$departments = [];
+$dept_sql = "SELECT DepartmentID, DepartmentName FROM department";
+$dept_result = $conn->query($dept_sql);
+if ($dept_result && $dept_result->num_rows > 0) {
+    while ($row = $dept_result->fetch_assoc()) {
+        $departments[] = $row;
+    }
+}
 
 // เมื่อกด submit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $EmployeeID = trim($_POST['EmployeeID'] ?? '');
     $FirstName = trim($_POST['FirstName'] ?? '');
     $Lastname = trim($_POST['Lastname'] ?? '');
+    $birthday = trim($_POST['birthday'] ?? '');
     $Position = trim($_POST['Position'] ?? '');
     $DepartmentID = trim($_POST['DepartmentID'] ?? '');
     $BaseSalary = trim($_POST['BaseSalary'] ?? '0');
@@ -25,34 +35,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $Workstart = trim($_POST['Workstart'] ?? null);
     $WorkEnd = trim($_POST['WorkEnd'] ?? null);
 
-    // ตรวจสอบข้อมูล
     if ($EmployeeID === '') $errors[] = 'กรุณากรอกรหัสพนักงาน';
     if ($FirstName === '') $errors[] = 'กรุณากรอกชื่อ';
     if ($Lastname === '') $errors[] = 'กรุณากรอกนามสกุล';
     if (!is_numeric($BaseSalary)) $errors[] = 'เงินเดือนต้องเป็นตัวเลข';
 
     if (empty($errors)) {
-        $sql = "INSERT INTO employee (EmployeeID, FirstName, Lastname, Position, DepartmentID, BaseSalary, Startdate, Workstart, WorkEnd)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO employee 
+                (EmployeeID, FirstName, Lastname, birthday, Position, DepartmentID, BaseSalary, Startdate, Workstart, WorkEnd)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $stmt = $conn->prepare($sql);
 
         if ($stmt) {
             $baseSalaryFloat = (float)$BaseSalary;
-            $stmt->bind_param("sssssdsss", $EmployeeID, $FirstName, $Lastname, $Position, $DepartmentID, $baseSalaryFloat, $Startdate, $Workstart, $WorkEnd);
+            $stmt->bind_param(
+                "ssssssdsss",
+                $EmployeeID, $FirstName, $Lastname, $birthday,
+                $Position, $DepartmentID, $baseSalaryFloat,
+                $Startdate, $Workstart, $WorkEnd
+            );
 
             if ($stmt->execute()) {
                 $stmt->close();
+
+                // ✅ สร้าง account อัตโนมัติ
+                $username = $EmployeeID;
+                $bdate = date("dmY", strtotime($birthday));
+                $hashed_password = password_hash($bdate, PASSWORD_DEFAULT);
+                $role = "user";
+
+                $sql2 = "INSERT INTO account (EmployeeID, Username, PasswordHash, Role)
+                         VALUES (?, ?, ?, ?)";
+                $stmt2 = $conn->prepare($sql2);
+
+                if ($stmt2) {
+                    $stmt2->bind_param("ssss", $EmployeeID, $username, $hashed_password, $role);
+                    $stmt2->execute();
+                    $stmt2->close();
+                } else {
+                    $errors[] = "เกิดข้อผิดพลาดในการสร้างบัญชีผู้ใช้: " . htmlspecialchars($conn->error);
+                }
+
                 header("Location: employee.php?msg=inserted");
                 exit();
             } else {
-                $errors[] = "ไม่สามารถบันทึกข้อมูล: " . htmlspecialchars($stmt->error);
+                $errors[] = "ไม่สามารถบันทึกข้อมูลพนักงานได้: " . htmlspecialchars($stmt->error);
             }
         } else {
-            $errors[] = "เกิดข้อผิดพลาดในการเตรียมคำสั่ง: " . htmlspecialchars($conn->error);
+            $errors[] = "เกิดข้อผิดพลาดในการเตรียมคำสั่ง SQL: " . htmlspecialchars($conn->error);
         }
     }
 }
 ?>
+
+
 
 <!DOCTYPE html>
 <html lang="th">
@@ -176,6 +212,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </style>
 </head>
 <body>
+    
+
     <div class="sidebar">
         <h2>เมนูหลัก</h2>
         <a href="admin_dashboard.php">🏠 Dashboard</a>
@@ -209,10 +247,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label>รหัสพนักงาน</label>
                         <input type="text" name="EmployeeID" value="<?= htmlspecialchars($_POST['EmployeeID'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     </div>
-                    <div style="flex:1">
-                        <label>ตำแหน่ง</label>
-                        <input type="text" name="Position" value="<?= htmlspecialchars($_POST['Position'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
+                                  <div style="flex:1">
+    <label>แผนก</label>
+    <select id="DepartmentID" name="DepartmentID" required 
+        style="width:100%; padding:8px 10px; border:1px solid #e6e9ee; border-radius:6px; margin-bottom:12px;">
+        <option value="">-- เลือกแผนก --</option>
+        <?php foreach ($departments as $dept): ?>
+            <option value="<?= htmlspecialchars($dept['DepartmentID']) ?>"
+                <?= (isset($_POST['DepartmentID']) && $_POST['DepartmentID'] == $dept['DepartmentID']) ? 'selected' : '' ?>>
+                <?= htmlspecialchars($dept['DepartmentName']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+</div>
                 </div>
 
                 <div style="display:flex; gap:12px;">
@@ -227,10 +274,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <div style="display:flex; gap:12px;">
-                    <div style="flex:1">
-                        <label>แผนก (DepartmentID)</label>
-                        <input type="text" name="DepartmentID" value="<?= htmlspecialchars($_POST['DepartmentID'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
+   
+
+  <div style="flex:1">
+    <label>ตำแหน่ง</label>
+    <select id="Position" name="Position" required
+        style="width:100%; padding:8px 10px; border:1px solid #e6e9ee; border-radius:6px; margin-bottom:12px;">
+        <option value="">-- เลือกตำแหน่ง --</option>
+    </select>
+</div>
                     <div style="flex:1">
                         <label>เงินเดือน (บาท)</label>
                         <input type="number" step="0.01" name="BaseSalary" value="<?= htmlspecialchars($_POST['BaseSalary'] ?? '0', ENT_QUOTES, 'UTF-8') ?>">
@@ -239,6 +291,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div style="display:flex; gap:12px;">
                     <div style="flex:1">
+                        <label>วันเกิด</label>
+                        <input type="date" name="birthday" value="<?= htmlspecialchars($_POST['birthday'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+                     <div style="flex:1">
                         <label>วันที่เริ่มงาน</label>
                         <input type="date" name="Startdate" value="<?= htmlspecialchars($_POST['Startdate'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     </div>
@@ -259,5 +315,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </form>
         </div>
     </div>
+    <script>
+document.getElementById("DepartmentID").addEventListener("change", function() {
+    let deptId = this.value;
+    let positionDropdown = document.getElementById("Position");
+
+    positionDropdown.innerHTML = '<option value="">-- กำลังโหลดตำแหน่ง... --</option>';
+
+    if (deptId) {
+        fetch("get_positions.php?DepartmentID=" + deptId)
+            .then(response => response.json())
+            .then(data => {
+                positionDropdown.innerHTML = '<option value="">-- เลือกตำแหน่ง --</option>';
+                data.forEach(pos => {
+                    let option = document.createElement("option");
+                    option.value = pos.PositionName;
+                    option.textContent = pos.PositionName;
+                    positionDropdown.appendChild(option);
+                });
+            })
+            .catch(err => {
+                positionDropdown.innerHTML = '<option value="">⚠️ โหลดข้อมูลล้มเหลว</option>';
+                console.error(err);
+            });
+    } else {
+        positionDropdown.innerHTML = '<option value="">-- เลือกตำแหน่ง --</option>';
+    }
+});
+</script>
 </body>
+
 </html>

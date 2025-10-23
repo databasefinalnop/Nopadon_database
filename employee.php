@@ -11,7 +11,7 @@ include("connect_db.php");
 
 $adminid = $_SESSION['adminid'];
 
-$sql = "SELECT EmployeeID, FirstName, Lastname, Position, DepartmentID, BaseSalary, Startdate, Workstart, WorkEnd 
+$sql = "SELECT EmployeeID, FirstName, Lastname,birthday, Position, DepartmentID, BaseSalary, Startdate, Workstart, WorkEnd 
         FROM employee 
         ORDER BY EmployeeID ASC";
 $result = $conn->query($sql);
@@ -174,8 +174,10 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
                 <tr>
                     <th>รหัสพนักงาน</th>
                     <th>ชื่อ-สกุล</th>
+                    <th>วันเกิด</th>
+                     <th>แผนก</th>
                     <th>ตำแหน่ง</th>
-                    <th>แผนก</th>
+                   
                     <th>เงินเดือน</th>
                     <th>วันที่เริ่มงาน</th>
                     <th>เวลาเริ่มงาน</th>
@@ -193,8 +195,10 @@ $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
                         <tr>
                             <td><?= htmlspecialchars($r['EmployeeID']) ?></td>
                             <td><?= htmlspecialchars($r['FirstName'] . ' ' . $r['Lastname']) ?></td>
-                            <td><?= htmlspecialchars($r['Position']) ?></td>
+                            <td><?= htmlspecialchars($r['birthday']) ?></td>
+                       
                             <td><?= htmlspecialchars($r['DepartmentID']) ?></td>
+                                 <td><?= htmlspecialchars($r['Position']) ?></td>
                             <td><?= number_format($r['BaseSalary'], 2) ?> ฿</td>
                             <td><?= htmlspecialchars($r['Startdate']) ?></td>
                             <td><?= htmlspecialchars($r['Workstart']) ?></td>

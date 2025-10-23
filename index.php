@@ -174,10 +174,7 @@
 
             <button type="submit" class="btn">เข้าสู่ระบบ</button>
 
-            <div class="meta">
-                <span class="helper">ยังไม่มีบัญชี? <a href="/register">สมัครสมาชิก</a></span>
-                <a class="helper" href="/forgot">ลืมรหัสผ่าน?</a>
-            </div>
+          
 
         </form>
 
