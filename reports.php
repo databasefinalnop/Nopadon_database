@@ -130,14 +130,7 @@ $total_all = array_sum($total_month);
         <h2>เมนูหลัก</h2>
         <?php include("nav.php"); ?>
     </div>php">⚙️ ตั้งค่า</a><br>
-    <div class="main">
-        <h1>รายงานสรุป</h1>
-        <div class="card">
-            <strong>รวมเงินเดือน (6 เดือน):</strong> <?php echo number_format($total_salary); ?> ฿
-            &nbsp; | &nbsp; <strong>รวมโอที:</strong> <?php echo number_format($total_ot); ?> ฿
-            &nbsp; | &nbsp; <strong>รวมหัก:</strong> <?php echo number_format($total_penalty); ?> ฿
-        </div>
-
+    
 <div class="main">
     <h1>รายงานสรุปรายเดือน</h1>
 
