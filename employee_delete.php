@@ -1,26 +1,24 @@
 <?php
 include("connect_db.php");
 
-// รับค่า ID หนังสือที่ต้องการลบ
+// รับค่า EmployeeID ที่ต้องการลบ
 $EmployeeID = @$_GET['EmployeeID'];
 
-// ดึงข้อมูลไฟล์จากฐานข้อมูล
-$sql_old = "SELECT EmployeeID, FirstName, Lastname, Position, DepartmentID, BaseSalary, Startdate, Workstart, WorkEnd 
-        FROM employee WHERE EmployeeID = '$EmployeeID'";
-$rs_old = $conn->query($sql_old);
-$r_old = $rs_old->fetch_object();
+// ตรวจสอบว่ามี EmployeeID หรือไม่
+if (empty($EmployeeID)) {
+    ?>
+    <script>
+        alert("ไม่พบรหัสพนักงาน");
+        window.location = "employee.php";
+    </script>
+    <?php
+    exit();
+}
 
-// // ลบไฟล์รูปภาพ
-// if (!empty($r_old->b_img) && file_exists("img_book/" . $r_old->b_img)) {
-//     unlink("img_book/" . $r_old->b_img);
-// }
+// ลบข้อมูลในตาราง account ก่อน
+$conn->query("DELETE FROM account WHERE EmployeeID = '$EmployeeID'");
 
-// // ลบไฟล์หนังสือ
-// if (!empty($r_old->b_file) && file_exists("file_book/" . $r_old->b_file)) {
-//     unlink("file_book/" . $r_old->b_file);
-// }
-
-// ลบข้อมูลจากฐานข้อมูล
+// ลบข้อมูลพนักงานจากตาราง employee
 $sql = "DELETE FROM employee WHERE EmployeeID = '$EmployeeID'";
 $rs = $conn->query($sql);
 
