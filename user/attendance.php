@@ -220,7 +220,7 @@ $result = $stmt->get_result();
         <p>ตั้งค่า: เวลาทำงานปกติ <b><?= $work_start ?></b> | เกณฑ์มาสาย <b><?= $late_threshold_min ?></b> นาที |
             หัก <b><?= $late_penalty_per_min ?></b> ฿/นาที
         </p>
-        <a class="btn-add" href="attendance_add.php">+ เพิ่มบันทึกเวลา</a>
+        <a class="btn-add" href="add_attendance.php">+ เพิ่มบันทึกเวลา</a>
 
         <table class="table">
             <thead>

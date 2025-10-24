@@ -8,7 +8,6 @@ $menu_items = [
     ['title' => 'คำนวณสวัสดิการ', 'link' => './bonus.php', 'icon' => '🎁'],
     ['title' => 'หักค่าประกัน', 'link' => './insurance.php', 'icon' => '🩺'],
     ['title' => 'ดูรายงานสรุป', 'link' => './reports.php', 'icon' => '📊'],
-    ['title' => 'ตั้งค่าระบบ', 'link' => './settings.php', 'icon' => '⚙️'],
     ['title' => 'ออกจากระบบ', 'link' => './logout.php', 'icon' => '🚪']
 ];
 ?>

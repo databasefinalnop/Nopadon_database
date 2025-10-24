@@ -41,10 +41,10 @@ function generateAttendanceID($conn)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $Dates = $_POST['Dates'] ?? '';
     $Timein = $_POST['Timein'] ?? '';
-    $Timeout = $_POST['Timeout'] ?? '';
+    $Timeout = $_POST['Timeout'] ?? null;
 
     // ตรวจสอบข้อมูลเบื้องต้น
-    if (empty($EmployeeID) || empty($Dates) || empty($Timein)) {
+    if (empty($Dates) || empty($Timein)) {
         echo "<script>alert('❌ กรุณากรอกข้อมูล วันที่ และเวลาเข้า ให้ครบถ้วน');</script>";
     } else {
         // สร้าง AttendanceID ใหม่
@@ -196,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="form-group">
                 <label>ชื่อพนักงาน</label>
-                <input type="text" value="<?= htmlspecialchars($FirstName) ?>" readonly>
+                <input type="text" value="<?= htmlspecialchars($EmployeeName) ?>" readonly>
             </div>
 
             <div class="form-group">
