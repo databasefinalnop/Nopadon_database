@@ -1,19 +1,22 @@
 <?php
 session_start();
-include("connect_db.php"); // เชื่อมต่อฐานข้อมูล
+include("connect_db.php");
 
 $year_start = date('Y-01-01'); // วันที่ 1 มกราคมปีปัจจุบัน
 $bonus_percent = 10; // 10% ของเงินเดือน
 $transport_per_month = 1500; // ค่าเดินทางต่อเดือน
 $filter_type = isset($_GET['type']) ? $_GET['type'] : '';
+
 // 0️⃣ ลบโบนัสของพนักงานที่ทำงานไม่ครบปี (Startdate หลัง 1 มกราคม)
 $delete_sql = "DELETE b FROM bonus b
                JOIN employee e ON b.EmployeeID = e.EmployeeID
                WHERE b.Type='bonus' AND b.Dates=? AND e.Startdate > ?";
 $del_stmt = $conn->prepare($delete_sql);
-$del_stmt->bind_param("ss", $year_start, $year_start);
-$del_stmt->execute();
-$del_stmt->close();
+if($del_stmt){
+    $del_stmt->bind_param("ss", $year_start, $year_start);
+    $del_stmt->execute();
+    $del_stmt->close();
+}
 
 // 1️⃣ Insert โบนัสประจำปีสำหรับพนักงานที่เริ่มงานก่อน 1 มกราคม
 $sql_emp = "SELECT EmployeeID, FirstName, BaseSalary, Startdate 
@@ -29,7 +32,7 @@ while ($row = $result_emp->fetch_assoc()) {
     $bonus_amount = round($row['BaseSalary'] * $bonus_percent / 100, 2);
 
     // ตรวจสอบว่ามีโบนัสปีนี้แล้วหรือยัง
-    $check = $conn->prepare("SELECT * FROM bonus WHERE EmployeeID=? AND Type='bonus' AND Dates=?");
+    $check = $conn->prepare("SELECT 1 FROM bonus WHERE EmployeeID=? AND Type='bonus' AND Dates=? LIMIT 1");
     $check->bind_param("ss", $emp_id, $year_start);
     $check->execute();
     $res_check = $check->get_result();
@@ -45,14 +48,15 @@ while ($row = $result_emp->fetch_assoc()) {
     // --- เพิ่มสวัสดิการค่าเดินทางรายเดือน ---
     $start = new DateTime($row['Startdate']);
     $end = new DateTime(); // วันนี้
-    $interval = new DateInterval('P1M');
-    $period = new DatePeriod($start, $interval, $end);
+    // ให้เป็นวันที่ 1 ของเดือนเริ่มต้น
+    $start->modify('first day of this month');
+    $period = new DatePeriod($start, new DateInterval('P1M'), (clone $end)->modify('+1 month')); // include current month
 
     foreach ($period as $dt) {
         $allowance_date = $dt->format('Y-m-01'); // วันที่ 1 ของแต่ละเดือน
 
         // ตรวจสอบว่าเคยมีแล้วไหม
-        $chk_allow = $conn->prepare("SELECT * FROM bonus WHERE EmployeeID=? AND Type='ค่าเดินทาง' AND Dates=?");
+        $chk_allow = $conn->prepare("SELECT 1 FROM bonus WHERE EmployeeID=? AND Type='ค่าเดินทาง' AND Dates=? LIMIT 1");
         $chk_allow->bind_param("ss", $emp_id, $allowance_date);
         $chk_allow->execute();
         $res_chk_allow = $chk_allow->get_result();
@@ -69,36 +73,22 @@ while ($row = $result_emp->fetch_assoc()) {
 $stmt_emp->close();
 
 // 2️⃣ ดึงข้อมูลจาก table bonus join กับ employee เรียงตามวันที่ล่าสุด
-$sql = "SELECT e.EmployeeID, e.FirstName, e.BaseSalary, b.Type, b.Amount, b.Dates
-        FROM bonus b
-        JOIN employee e ON e.EmployeeID = b.EmployeeID
-        ORDER BY b.Dates DESC, e.EmployeeID ASC";
-$stmt = $conn->prepare($sql);
-$stmt->execute();
-$result = $stmt->get_result();
-
-$employees = [];
-$total_bonus = 0;
-while($row = $result->fetch_assoc()){
-    $employees[] = $row;
-    $total_bonus += $row['Amount'];
-}
-$stmt->close();
-
-$sql = "SELECT e.EmployeeID, e.FirstName, e.BaseSalary, b.Type, b.Amount, b.Dates
-        FROM bonus b
-        JOIN employee e ON e.EmployeeID = b.EmployeeID";
-
-if($filter_type != '') {
-    $sql .= " WHERE b.Type = ?";
-    $sql .= " ORDER BY b.Dates DESC, e.EmployeeID ASC";
+// จะใช้ filter ถ้ามีการเลือก type
+if ($filter_type !== '') {
+    $sql = "SELECT e.EmployeeID, e.FirstName, e.BaseSalary, b.Type, b.Amount, b.Dates
+            FROM bonus b
+            JOIN employee e ON e.EmployeeID = b.EmployeeID
+            WHERE b.Type = ?
+            ORDER BY b.Dates DESC, e.EmployeeID ASC";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $filter_type);
 } else {
-    $sql .= " ORDER BY b.Dates DESC, e.EmployeeID ASC";
+    $sql = "SELECT e.EmployeeID, e.FirstName, e.BaseSalary, b.Type, b.Amount, b.Dates
+            FROM bonus b
+            JOIN employee e ON e.EmployeeID = b.EmployeeID
+            ORDER BY b.Dates DESC, e.EmployeeID ASC";
     $stmt = $conn->prepare($sql);
 }
-
 $stmt->execute();
 $result = $stmt->get_result();
 
@@ -110,9 +100,6 @@ while($row = $result->fetch_assoc()){
 }
 $stmt->close();
 ?>
-
-
-
 <!doctype html>
 <html lang="th">
 <head>
@@ -161,22 +148,23 @@ body { background: var(--bg); color: var(--text-dark); }
 <body>
 <div class="sidebar">
     <h2>เมนูหลัก</h2>
-    <?php include("nav.php"); ?>
+    <?php if(file_exists("nav.php")) include("nav.php"); ?>
 </div>
 
 <div class="main">
     <h1>สวัสดิการประจำปี <?= date('Y') ?></h1>
     <div class="note">
-        <p>จำนวนพนักงานที่ได้รับสวัสดิการ: <?= count($employees) ?></p>
+        <p>จำนวนรายการ: <?= count($employees) ?></p>
         <p>รวมเงินทั้งหมด: <?= number_format($total_bonus,2) ?> ฿</p>
         <form method="get" style="margin-top:10px;">
-        <label>กรองสวัสดิการ: </label>
-        <select name="type" onchange="this.form.submit()">
-            <option value="">ทั้งหมด</option>
-            <option value="bonus" <?= ($filter_type=='bonus')?'selected':'' ?>>โบนัส</option>
-            <option value="ค่าเดินทาง" <?= ($filter_type=='ค่าเดินทาง')?'selected':'' ?>>ค่าเดินทาง</option>
-        </select>
-    </form>
+            <label>กรองสวัสดิการ: </label>
+            <select name="type" onchange="this.form.submit()">
+                <option value="">ทั้งหมด</option>
+                <option value="bonus" <?= ($filter_type=='bonus')?'selected':'' ?>>โบนัส</option>
+                <option value="ค่าเดินทาง" <?= ($filter_type=='ค่าเดินทาง')?'selected':'' ?>>ค่าเดินทาง</option>
+                <option value="ประกัน" <?= ($filter_type=='ประกัน')?'selected':'' ?>>ประกัน</option>
+            </select>
+        </form>
     </div>
 
     <table class="table">
