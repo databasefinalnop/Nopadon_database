@@ -2,52 +2,43 @@
 session_start();
 ob_start();
 
-if (empty($_SESSION['adminid'])) {
-    header("Location:index.php");
+if (empty($_SESSION['EmployeeID'])) {
+    header("Location:../index.php");
     exit();
 }
 
-include("../connect_db.php"); // เชื่อมต่อฐานข้อมูล
+$EmployeeID = $_SESSION['EmployeeID'];
 
-$adminid = $_SESSION['adminid'];
+include("../connect_db.php");
 
-// ดึงข้อมูลแอดมิน
-$sql = "SELECT * FROM admin WHERE adminid = '$adminid'";
-$result = $conn->query($sql);
-$admin = $result->fetch_assoc();
+// ดึงข้อมูลพนักงาน
+$sql = "SELECT * FROM employee WHERE EmployeeID = '$EmployeeID'";
+$rs = $conn->query($sql);
+$employee = $rs->fetch_object();
 
-// เมื่อมีการกดปุ่มบันทึก
+// หากมีการกดบันทึก
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = $_POST['name'];
-    $tel = $_POST['tel'];
+    $firstname = $_POST['firstname'];
+    $lastname = $_POST['lastname'];
+    $birthday = $_POST['birthday'];
 
-    // ถ้ามีการอัปโหลดรูปใหม่
-    if (!empty($_FILES['image']['name'])) {
-        $targetDir = "uploads/";
-        $targetFile = $targetDir . basename($_FILES["image"]["name"]);
-        move_uploaded_file($_FILES["image"]["tmp_name"], $targetFile);
-        $imagePath = $targetFile;
-    } else {
-        $imagePath = $admin['image']; // ถ้าไม่ได้อัปโหลดใหม่ ใช้ของเดิม
-    }
+    $update_sql = "UPDATE employee SET 
+        FirstName='$firstname',
+        Lastname='$lastname',
+        birthday='$birthday'
+        WHERE EmployeeID='$EmployeeID'";
 
-    // อัปเดตข้อมูลในฐานข้อมูล
-    $update = "UPDATE admin SET 
-                name='$name',
-                tel='$tel',
-                image='$imagePath'
-               WHERE adminid='$adminid'";
-    if ($conn->query($update)) {
-        header("Location: profile.php");
-        exit();
+    if ($conn->query($update_sql)) {
+        echo "<script>alert('บันทึกข้อมูลเรียบร้อย'); window.location='profile.php';</script>";
     } else {
-        echo "<script>alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');</script>";
+        echo "เกิดข้อผิดพลาด: " . $conn->error;
     }
 }
 ?>
 
 <!doctype html>
 <html lang="th">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -72,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .container {
-            max-width: 800px;
+            max-width: 500px;
             margin: 40px auto;
             padding: 20px;
         }
@@ -94,7 +85,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .form-group {
             margin-bottom: 16px;
         }
-        
 
         label {
             font-weight: 600;
@@ -103,29 +93,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-bottom: 6px;
         }
 
-        input[type="text"], input[type="file"] {
+        input[type="text"],
+        input[type="date"] {
             width: 100%;
             padding: 8px 10px;
             border: 1px solid #ccc;
             border-radius: 6px;
-        }
-
-        .img-profile {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 10px auto 20px;
-            border: #4b5256ff 2px solid;
-        }
-
-        .img-profile img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
         }
 
         .actions {
@@ -152,36 +125,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 
 <body>
-<div class="container">
-    <div class="card">
-        <h2>แก้ไขข้อมูลโปรไฟล์ผู้ดูแลระบบ</h2>
-        <form method="POST" enctype="multipart/form-data">
-            <div class="img-profile">
-                <img src="<?= htmlspecialchars($admin['image'] ?? 'default.png') ?>" alt="Profile Picture">
-            </div>
+    <div class="container">
+        <div class="card">
+            <h2>แก้ไขข้อมูลโปรไฟล์</h2>
+            <form method="POST">
+                <div class="form-group">
+                    <label>ชื่อ:</label>
+                    <input type="text" name="firstname" value="<?= htmlspecialchars($employee->FirstName ?? '') ?>"
+                        required>
+                </div>
 
-            <div class="form-group">
-                <label>ชื่อ-นามสกุล:</label>
-                <input type="text" name="name" value="<?= htmlspecialchars($admin['name'] ?? '') ?>" required>
-            </div>
+                <div class="form-group">
+                    <label>นามสกุล:</label>
+                    <input type="text" name="lastname" value="<?= htmlspecialchars($employee->Lastname ?? '') ?>"
+                        required>
+                </div>
 
-            <div class="form-group">
-                <label>เบอร์โทรศัพท์:</label>
-                <input type="text" name="tel" value="<?= htmlspecialchars($admin['tel'] ?? '') ?>">
-            </div>
+                <div class="form-group">
+                    <label>วันเกิด:</label>
+                    <input type="date" name="birthday" value="<?= htmlspecialchars($employee->birthday ?? '') ?>">
+                </div>
 
-            <div class="form-group">
-                <label>อัปโหลดรูปภาพใหม่:</label>
-                <input type="file" name="image" accept="image/*">
-            </div>
-
-            <div class="actions">
-                <button type="submit" class="btn">บันทึก</button>
-                <button type="reset" class="btn secondary">รีเซ็ต</button>
-                <a href="profile.php" class="btn secondary">ยกเลิก</a>
-            </div>
-        </form>
+                <div class="actions">
+                    <button type="submit" class="btn">บันทึก</button>
+                    <button type="reset" class="btn secondary">รีเซ็ต</button>
+                    <a href="profile.php" class="btn secondary">ยกเลิก</a>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
 </body>
+
 </html>

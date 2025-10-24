@@ -1,10 +1,13 @@
 <?php
-// logout.php - ตัวอย่าง logout แบบง่าย
-// ถ้าใช้ session:
+// logout.php
 session_start();
 session_unset();
 session_destroy();
-// เปลี่ยนเป็นหน้า Login
-header('Location: login.php');
+
+// ใช้ JavaScript แสดง alert แล้วเปลี่ยนหน้า
+echo "<script>
+        alert('ออกจากระบบเรียบร้อยแล้ว');
+        window.location.href='index.php';
+      </script>";
 exit;
-    
+?>
