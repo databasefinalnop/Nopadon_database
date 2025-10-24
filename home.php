@@ -10,11 +10,42 @@ if (empty($_SESSION['adminid'])) {
 $adminid = $_SESSION['adminid'];
 
 include("connect_db.php");
+
+// ดึงข้อมูลแอดมิน
 $sql = "SELECT * FROM admin WHERE adminid = '$adminid'";
 $rs = $conn->query($sql);
 $r = $rs->fetch_object();
-?>
 
+// ----------------------
+// ดึงข้อมูลสรุปสำหรับ dashboard
+// ----------------------
+
+// จำนวนพนักงานทั้งหมด
+$sqlEmployees = "SELECT COUNT(*) as totalEmployees FROM employee";
+$resEmployees = $conn->query($sqlEmployees);
+$totalEmployees = $resEmployees->fetch_object()->totalEmployees;
+
+// เงินเดือนรวมต่อเดือน
+$sqlBaseSalary = "SELECT SUM(BaseSalary) as totalBaseSalary FROM employee";
+$resBaseSalary = $conn->query($sqlBaseSalary);
+$totalBaseSalary = $resBaseSalary->fetch_object()->totalBaseSalary;
+
+// ยอดโอทีรวม
+$sqlOT = "SELECT SUM(OTAmount) as totalOT FROM ot";
+$resOT = $conn->query($sqlOT);
+$totalOT = $resOT->fetch_object()->totalOT;
+
+// ยอดเงินหักมาสายรวม
+$sqlDeduction = "SELECT SUM(DeductionAmount) as totalDeduction FROM salary";
+$resDeduction = $conn->query($sqlDeduction);
+$totalDeduction = $resDeduction->fetch_object()->totalDeduction;
+
+// ยอดโบนัสรวม
+$sqlBonus = "SELECT SUM(Amount) as totalBonus FROM bonus";
+$resBonus = $conn->query($sqlBonus);
+$totalBonus = $resBonus->fetch_object()->totalBonus;
+
+?>
 <!doctype html>
 <html lang="th">
 
@@ -182,23 +213,23 @@ $r = $rs->fetch_object();
         <div class="cards">
             <div class="card">
                 <h3>จำนวนพนักงานทั้งหมด</h3>
-                <p>50</p>
+                <p><?= number_format($totalEmployees) ?></p>
             </div>
             <div class="card">
                 <h3>เงินเดือนรวมต่อเดือน</h3>
-                <p>750,000 ฿</p>
+                <p><?= number_format($totalBaseSalary, 2) ?> ฿</p>
             </div>
             <div class="card">
                 <h3>ยอดโอทีรวม</h3>
-                <p>25,000 ฿</p>
+                <p><?= number_format($totalOT, 2) ?> ฿</p>
             </div>
             <div class="card">
                 <h3>ยอดเงินหักมาสายรวม</h3>
-                <p>2,300 ฿</p>
+                <p><?= number_format($totalDeduction, 2) ?> ฿</p>
             </div>
             <div class="card">
                 <h3>ยอดโบนัสรวม</h3>
-                <p>80,000 ฿</p>
+                <p><?= number_format($totalBonus, 2) ?> ฿</p>
             </div>
         </div>
     </div>
