@@ -40,7 +40,7 @@ if ($rs_emp && mysqli_num_rows($rs_emp) > 0) {
 
     echo "<script>
         alert('ยินดีต้อนรับพนักงาน');
-        window.location = '/minipro/user/profile.php'; // ถ้าอยู่ในโฟลเดอร์ย่อย
+        window.location = '/Nopadon_database/user/profile.php'; // ถ้าอยู่ในโฟลเดอร์ย่อย
     </script>";
     exit();
 }

@@ -1,20 +1,36 @@
 <?php
-// attendance.php - จัดการเวลาเข้า-ออกงาน (ตัวอย่างแบบพื้นฐาน)
-$attendances = [
-    ['id' => 'E001', 'name' => 'สมชาย ใจดี', 'date' => '2025-10-01', 'in' => '08:05', 'out' => '17:00'],
-    ['id' => 'E002', 'name' => 'สมหญิง แสนงาม', 'date' => '2025-10-01', 'in' => '08:30', 'out' => '17:10'],
-    ['id' => 'E003', 'name' => 'อนุชา แก้วมณี', 'date' => '2025-10-01', 'in' => '07:55', 'out' => '16:50'],
-];
-// ตั้งค่ามาตรฐาน
+include("connect_db.php");
+
+// ตั้งค่าพื้นฐาน
 $work_start = '08:00';
-$late_threshold_min = 15; // ถ้ามาสายเกิน 15 นาทีถือมาสาย
-$late_penalty_per_min = 5; // บาท/นาที
-// ฟังก์ชันช่วยคำนวณมาสาย (นาที)
+$late_threshold_min = 15;
+$late_penalty_per_min = 5;
+
 function diff_minutes($a, $b)
 {
+    if (empty($a) || empty($b))
+        return 0;
     $ta = strtotime($a);
     $tb = strtotime($b);
+    if ($ta === false || $tb === false)
+        return 0;
     return max(0, intval(round(($ta - $tb) / 60)));
+}
+
+// ตรวจว่าตาราง attendance มีอยู่หรือไม่
+$tableName = 'attendance';
+$check = $conn->query("SHOW TABLES LIKE '{$tableName}'");
+if (!$check || $check->num_rows == 0) {
+    echo "<p style='color:red;padding:20px;font-family:kanit;'>❌ ไม่พบตาราง '{$tableName}' ในฐานข้อมูล</p>";
+    exit;
+}
+
+// ใช้ SELECT * ธรรมดา
+$sql = "SELECT * FROM `{$tableName}` ORDER BY Dates DESC, Timein DESC";
+$result = $conn->query($sql);
+if ($result === false) {
+    echo "<p style='color:red;padding:20px;font-family:kanit;'>❌ Query ผิดพลาด: " . htmlspecialchars($conn->error) . "</p>";
+    exit;
 }
 ?>
 <!doctype html>
@@ -22,17 +38,14 @@ function diff_minutes($a, $b)
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>จัดการเวลาเข้างาน</title>
+    <title>ดูเวลาเข้างาน</title>
     <link href="https://fonts.googleapis.com/css2?family=Kanit&display=swap" rel="stylesheet">
     <style>
-        /* ใช้สไตล์เดียวกับไฟล์อื่น ๆ (ย่อ/กระชับ) */
         :root {
             --primary: #007bff;
             --bg: #f7f9fc;
             --white: #ffffff;
             --text-dark: #222;
-            --text-muted: #666;
             --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
@@ -42,12 +55,13 @@ function diff_minutes($a, $b)
             box-sizing: border-box;
             font-family: 'Kanit', sans-serif;
         }
+
         body {
-           background: var(--bg);
+            background: var(--bg);
             color: var(--text-dark);
         }
 
-         .sidebar {
+        .sidebar {
             width: 240px;
             background: var(--white);
             position: fixed;
@@ -85,66 +99,55 @@ function diff_minutes($a, $b)
 
         .main {
             margin-left: 260px;
-            padding: 24px
+            padding: 24px;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin-bottom: 16px;
         }
 
         .table {
             width: 100%;
             border-collapse: collapse;
-            background: #fff;
-            border-radius: 8px;
-            overflow: hidden
+            margin-top: 12px;
         }
 
         .table th {
             background: #0b63d4;
             color: #fff;
             padding: 10px;
-            text-align: left
+            text-align: left;
         }
 
         .table td {
             padding: 10px;
-            border-bottom: 1px solid #eee
+            border-bottom: 1px solid #eee;
         }
 
-        .badge {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 13px
+        .table tr:hover {
+            background: #f9f9f9;
         }
 
         .badge.late {
-            background: #ffecec;
-            color: #a00000
-        }
-
-        .btn {
-            background: #0b63d4;
             color: #fff;
-            padding: 8px 12px;
-            border-radius: 6px;
-            text-decoration: none;
-            margin-top: 1rem;
-            display: inline-block;
+            background: #e74c3c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 4px;
         }
     </style>
 </head>
 
 <body>
-    <div class="sidebar">
-            <h2>เมนูหลัก</h2>
-            <?php include("nav.php"); ?>
-        </div>
+    <?php include("nav.php"); ?>
 
     <div class="main">
-        <h1>จัดการเวลาเข้างาน</h1>
+        <h1>ดูเวลาเข้างาน</h1>
         <p>ตั้งค่า: เวลาทำงานปกติ <?php echo $work_start; ?> | เกณฑ์มาสาย <?php echo $late_threshold_min; ?> นาที | หัก
             <?php echo $late_penalty_per_min; ?> ฿/นาที
         </p>
-
-        <a class="btn" href="#">+ เพิ่มบันทึกเวลา</a>
 
         <table class="table" style="margin-top:16px">
             <thead>
@@ -152,33 +155,52 @@ function diff_minutes($a, $b)
                     <th>รหัส</th>
                     <th>ชื่อ</th>
                     <th>วันที่</th>
-                    <th>เข้า</th>
-                    <th>ออก</th>
+                    <th>เวลาเข้า</th>
+                    <th>เวลาออก</th>
                     <th>มาสาย (นาที)</th>
                     <th>ค่าหัก (฿)</th>
+                    <th>สถานะ</th>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($attendances as $r):
-                    $late = diff_minutes($r['in'], $work_start);
-                    $penalty = ($late > $late_threshold_min) ? ($late * $late_penalty_per_min) : 0;
+                <?php
+                if ($result->num_rows > 0):
+                    while ($r = $result->fetch_assoc()):
+                        $emp_id = $r['EmployeeID'] ?? '-';
+                        $name = $r['EmployeeName'] ?? '-';
+                        $date = $r['Dates'] ?? '-';
+                        $time_in = $r['Timein'] ?? '';
+                        $time_out = $r['Timeout'] ?? '';
+
+                        $late = diff_minutes($time_in, $work_start);
+                        $penalty = ($late > $late_threshold_min) ? ($late * $late_penalty_per_min) : 0;
+                        ?>
+                        <tr>
+                            <td><?= htmlspecialchars($emp_id) ?></td>
+                            <td><?= htmlspecialchars($name) ?></td>
+                            <td><?= htmlspecialchars($date) ?></td>
+                            <td><?= htmlspecialchars($time_in) ?></td>
+                            <td><?= htmlspecialchars($time_out) ?></td>
+                            <td>
+                                <?= $late ?>
+                                <?php if ($late > $late_threshold_min): ?>
+                                    <span class="badge late">มาสาย</span>
+                                <?php endif; ?>
+                            </td>
+                            <td><?= number_format($penalty, 0) ?></td>
+                            <td><small style="color:#666">ดูได้อย่างเดียว</small></td>
+                        </tr>
+                        <?php
+                    endwhile;
+                else:
                     ?>
                     <tr>
-                        <td><?php echo $r['id']; ?></td>
-                        <td><?php echo $r['name']; ?></td>
-                        <td><?php echo $r['date']; ?></td>
-                        <td><?php echo $r['in']; ?></td>
-                        <td><?php echo $r['out']; ?></td>
-                        <td><?php echo $late; ?>
-                            <?php if ($late > $late_threshold_min)
-                                echo '<span class="badge late">มาสาย</span>'; ?>
-                        </td>
-                        <td><?php echo number_format($penalty, 0); ?></td>
+                        <td colspan="8" style="text-align:center;padding:20px;">ไม่มีข้อมูลบันทึกเวลา</td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>
 </body>
 
-</html>
+</html> 

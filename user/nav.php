@@ -3,7 +3,7 @@
 $menu_items = [
     ['title' => 'หน้าหลัก', 'link' => 'profile.php', 'icon' => '👥'],
     ['title' => 'ดูเงินเดือนย้อนหลัง', 'link' => 'payslip.php', 'icon' => '💵'],
-    ['title' => 'ส่งคำขอลา', 'link' => 'absence.php', 'icon' => '💼'],
+    ['title' => 'ส่งคำขอลา', 'link' => 'attendance.php', 'icon' => '💼'],
     ['title' => 'ออกจากระบบ', 'link' => '../logout.php', 'icon' => '🚪']
 ];
 ?>
