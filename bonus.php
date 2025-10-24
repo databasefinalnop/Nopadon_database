@@ -94,7 +94,7 @@ $result = $stmt->get_result();
 
 $employees = [];
 $total_bonus = 0;
-while($row = $result->fetch_assoc()){
+while ($row = $result->fetch_assoc()) {
     $employees[] = $row;
     $total_bonus += $row['Amount'];
 }
@@ -102,95 +102,158 @@ $stmt->close();
 ?>
 <!doctype html>
 <html lang="th">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>โบนัสประจำปี</title>
-<link href="https://fonts.googleapis.com/css2?family=Kanit&display=swap" rel="stylesheet">
-<style>
-:root {
-    --primary: #007bff;
-    --bg: #f7f9fc;
-    --white: #ffffff;
-    --text-dark: #222;
-    --text-muted: #666;
-    --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-* { margin:0; padding:0; box-sizing:border-box; font-family:'Kanit',sans-serif; }
-body { background: var(--bg); color: var(--text-dark); }
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>โบนัสประจำปี</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #007bff;
+            --bg: #f7f9fc;
+            --white: #ffffff;
+            --text-dark: #222;
+            --text-muted: #666;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
 
-.sidebar {
-    width: 240px;
-    background: var(--white);
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    padding: 24px 16px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Kanit', sans-serif;
+        }
 
-.sidebar h2 { color: var(--primary); font-size: 20px; margin-bottom: 10px; }
-.sidebar a { display:flex; align-items:center; gap:10px; text-decoration:none; color: var(--text-dark); padding:10px 12px; border-radius:8px; transition:0.2s; }
-.sidebar a:hover { background: var(--primary); color:#fff; }
+        body {
+            background: var(--bg);
+            color: var(--text-dark);
+        }
 
-.main { margin-left:260px; padding:24px; }
-.note { background:#fff; padding:12px; border-radius:8px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom:12px; }
-.table { width:100%; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05);}
-.table th { background:#0b63d4; color:#fff; padding:10px; text-align:center; }
-.table td { padding:10px; border-bottom:1px solid #eee; text-align:center; }
-.table tr:last-child { font-weight:700; background:#f0f4ff; }
-</style>
+        .sidebar {
+            width: 240px;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 24px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sidebar h2 {
+            color: var(--primary);
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-dark);
+            padding: 10px 12px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        .note {
+            background: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            margin-bottom: 12px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .table th {
+            background: #0b63d4;
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .table tr:last-child {
+            font-weight: 700;
+            background: #f0f4ff;
+        }
+    </style>
 </head>
+
 <body>
 <div class="sidebar">
     <h2>เมนูหลัก</h2>
-    <?php if(file_exists("nav.php")) include("nav.php"); ?>
+    <?php include("nav.php"); ?>
 </div>
 
 <div class="main">
     <h1>สวัสดิการประจำปี <?= date('Y') ?></h1>
     <div class="note">
-        <p>จำนวนรายการ: <?= count($employees) ?></p>
+        <p>จำนวนพนักงานที่ได้รับสวัสดิการ: <?= count($employees) ?></p>
         <p>รวมเงินทั้งหมด: <?= number_format($total_bonus,2) ?> ฿</p>
         <form method="get" style="margin-top:10px;">
-            <label>กรองสวัสดิการ: </label>
-            <select name="type" onchange="this.form.submit()">
-                <option value="">ทั้งหมด</option>
-                <option value="bonus" <?= ($filter_type=='bonus')?'selected':'' ?>>โบนัส</option>
-                <option value="ค่าเดินทาง" <?= ($filter_type=='ค่าเดินทาง')?'selected':'' ?>>ค่าเดินทาง</option>
-                <option value="ประกัน" <?= ($filter_type=='ประกัน')?'selected':'' ?>>ประกัน</option>
-            </select>
-        </form>
+        <label>กรองสวัสดิการ: </label>
+        <select name="type" onchange="this.form.submit()">
+            <option value="">ทั้งหมด</option>
+            <option value="bonus" <?= ($filter_type=='bonus')?'selected':'' ?>>โบนัส</option>
+            <option value="ค่าเดินทาง" <?= ($filter_type=='ค่าเดินทาง')?'selected':'' ?>>ค่าเดินทาง</option>
+        </select>
+    </form>
     </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>รหัส</th>
-                <th>ชื่อ</th>
-                <th>เงินเดือน</th>
-                <th>ประเภท</th>
-                <th>จำนวนเงิน (฿)</th>
-                <th>วันที่</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach($employees as $e): ?>
-            <tr>
-                <td><?= htmlspecialchars($e['EmployeeID']) ?></td>
-                <td><?= htmlspecialchars($e['FirstName']) ?></td>
-                <td><?= number_format($e['BaseSalary']) ?></td>
-                <td><?= htmlspecialchars($e['Type']) ?></td>
-                <td><?= number_format($e['Amount'],2) ?></td>
-                <td><?= htmlspecialchars($e['Dates']) ?></td>
-            </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-</div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>รหัส</th>
+                    <th>ชื่อ</th>
+                    <th>เงินเดือน</th>
+                    <th>ประเภท</th>
+                    <th>จำนวนเงิน (฿)</th>
+                    <th>วันที่</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($employees as $e): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($e['EmployeeID']) ?></td>
+                        <td><?= htmlspecialchars($e['FirstName']) ?></td>
+                        <td><?= number_format($e['BaseSalary']) ?></td>
+                        <td><?= htmlspecialchars($e['Type']) ?></td>
+                        <td><?= number_format($e['Amount'], 2) ?></td>
+                        <td><?= htmlspecialchars($e['Dates']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
 </body>
+
 </html>
