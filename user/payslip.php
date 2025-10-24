@@ -3,66 +3,75 @@ session_start();
 ob_start();
 include("../connect_db.php");
 
-// กำหนด adminid จาก session หรือค่าเริ่มต้น
-$adminid ='E001';
+// ---- รับ EmployeeID จาก session (มาจากตอน login) ----
+// โดยจะลองอ่าน $_SESSION['EmployeeID'] ก่อน ถ้าไม่มีจะลอง $_SESSION['adminid'] แล้วค่อย fallback เป็น 'E001'
+$employeeID = isset($_SESSION['EmployeeID']) && $_SESSION['EmployeeID'] !== ''
+              ? $_SESSION['EmployeeID']
+              : (isset($_SESSION['adminid']) && $_SESSION['adminid'] !== '' ? $_SESSION['adminid'] : 'E001');
 
-// ดึงข้อมูลแอดมิน
+// ป้องกัน SQL injection ขั้นพื้นฐาน (escape)
+$employeeIDEsc = $conn->real_escape_string($employeeID);
+
+// ---- ถ้าต้องการดึงข้อมูล admin สำหรับแสดงชื่อผู้ใช้ (ถ้ามี) ----
+$adminid = isset($_SESSION['adminid']) ? $conn->real_escape_string($_SESSION['adminid']) : $employeeIDEsc;
 $sqlAdmin = "SELECT * FROM admin WHERE adminid='$adminid'";
 $resultAdmin = $conn->query($sqlAdmin);
-$admin = $resultAdmin->fetch_assoc() ?? ['name'=>'ไม่ทราบชื่อ'];
+$admin = $resultAdmin && $resultAdmin->num_rows ? $resultAdmin->fetch_assoc() : ['name'=>'ไม่ทราบชื่อ'];
 
-// ดึงข้อมูล Employee
-$sqlEmp = "SELECT EmployeeID, BaseSalary, Startdate FROM employee WHERE EmployeeID='$adminid'";
+// ---- ดึงข้อมูล Employee ตาม EmployeeID จาก session ----
+$sqlEmp = "SELECT EmployeeID, BaseSalary, Startdate, FirstName, LastName FROM employee WHERE EmployeeID='$employeeIDEsc'";
 $resultEmp = $conn->query($sqlEmp);
 
-if($resultEmp->num_rows == 0){
-    die("ไม่พบข้อมูลพนักงาน");
+if(!$resultEmp || $resultEmp->num_rows == 0){
+    die("ไม่พบข้อมูลพนักงาน (EmployeeID: ".htmlspecialchars($employeeID).")");
 }
 
 $emp = $resultEmp->fetch_assoc();
-$employeeID = $emp['EmployeeID'];
-$baseSalary = $emp['BaseSalary'];
+$employeeID = $emp['EmployeeID']; // ยืนยันค่า
+$baseSalary = floatval($emp['BaseSalary']);
 $startDate = new DateTime($emp['Startdate']);
 $today = new DateTime('first day of this month');
 
-// ----- บันทึกเงินเดือนย้อนหลังอัตโนมัติ -----
+// ----- บันทึกเงินเดือนย้อนหลังอัตโนมัติ (ถ้ายังไม่มีในตาราง salary) -----
 $period = clone $startDate;
 $period->modify('first day of this month');
 
 while($period <= $today){
     $periodStart = clone $period;
-    $periodStart->modify('first day of previous month'); // ช่วงเริ่มเงินเดือน = เดือนก่อนหน้า
-    $periodEnd = clone $period; // วันที่จ่ายเงิน = วันที่ 1 เดือนปัจจุบัน
+    $periodStart->modify('first day of previous month'); // ช่วงเริ่ม = เดือนก่อนหน้า
+    $periodEnd = clone $period; // วันที่จ่าย = วันที่ 1 เดือนปัจจุบัน
 
     // รวม OT
     $sqlOT = "SELECT IFNULL(SUM(OTAmount),0) AS totalOT 
               FROM ot 
-              WHERE EmployeeID='$employeeID' 
+              WHERE EmployeeID='".$conn->real_escape_string($employeeID)."' 
                 AND Dates >= '".$periodStart->format('Y-m-d')."' 
                 AND Dates <= '".$periodEnd->format('Y-m-d')."'";
-    $otAmount = $conn->query($sqlOT)->fetch_assoc()['totalOT'] ?? 0;
+    $resOT = $conn->query($sqlOT);
+    $otAmount = ($resOT && $resOT->num_rows) ? floatval($resOT->fetch_assoc()['totalOT']) : 0;
 
     // รวม Bonus
     $sqlBonus = "SELECT IFNULL(SUM(Amount),0) AS totalBonus 
                  FROM bonus 
-                 WHERE EmployeeID='$employeeID' 
+                 WHERE EmployeeID='".$conn->real_escape_string($employeeID)."' 
                    AND Dates >= '".$periodStart->format('Y-m-d')."' 
                    AND Dates <= '".$periodEnd->format('Y-m-d')."'";
-    $bonusAmount = $conn->query($sqlBonus)->fetch_assoc()['totalBonus'] ?? 0;
+    $resBonus = $conn->query($sqlBonus);
+    $bonusAmount = ($resBonus && $resBonus->num_rows) ? floatval($resBonus->fetch_assoc()['totalBonus']) : 0;
 
     $deductionAmount = 0; // ปรับตามต้องการ
     $netSalary = $baseSalary + $otAmount + $bonusAmount - $deductionAmount;
 
     // บันทึกลง salary หากยังไม่มี
     $sqlCheck = "SELECT * FROM salary 
-                 WHERE EmployeeID='$employeeID' 
+                 WHERE EmployeeID='".$conn->real_escape_string($employeeID)."' 
                    AND PeriodStart='".$periodStart->format('Y-m-d')."' 
                    AND PeriodEnd='".$periodEnd->format('Y-m-d')."'";
     $checkResult = $conn->query($sqlCheck);
-    if($checkResult->num_rows == 0){
+    if(!$checkResult || $checkResult->num_rows == 0){
         $sqlInsert = "INSERT INTO salary (EmployeeID, PeriodStart, PeriodEnd, BaseSalary, OTamount, Bonusamount, DeductionAmount, NetSalary)
-                      VALUES ('$employeeID','".$periodStart->format('Y-m-d')."','".$periodEnd->format('Y-m-d')."',
-                              $baseSalary, $otAmount, $bonusAmount, $deductionAmount, $netSalary)";
+                      VALUES ('".$conn->real_escape_string($employeeID)."','".$periodStart->format('Y-m-d')."','".$periodEnd->format('Y-m-d')."',
+                              ".floatval($baseSalary).", ".floatval($otAmount).", ".floatval($bonusAmount).", ".floatval($deductionAmount).", ".floatval($netSalary).")";
         $conn->query($sqlInsert);
     }
 
@@ -70,11 +79,11 @@ while($period <= $today){
     $period->modify('+1 month');
 }
 
-// ----- ฟิลเตอร์เดือน/ปี -----
+// ----- ฟิลเตอร์เดือน/ปี สำหรับแสดงตาราง -----
 $filterMonth = isset($_GET['month']) && $_GET['month'] !== '' ? intval($_GET['month']) : null;
 $filterYear = isset($_GET['year']) && $_GET['year'] !== '' ? intval($_GET['year']) : null;
 
-$sqlSalary = "SELECT * FROM salary WHERE EmployeeID='$employeeID'";
+$sqlSalary = "SELECT * FROM salary WHERE EmployeeID='".$conn->real_escape_string($employeeID)."'";
 if($filterMonth) $sqlSalary .= " AND MONTH(PeriodStart) = $filterMonth";
 if($filterYear) $sqlSalary .= " AND YEAR(PeriodStart) = $filterYear";
 $sqlSalary .= " ORDER BY PeriodStart DESC";
@@ -152,7 +161,7 @@ h2.card-title{margin-bottom:16px;color:var(--primary);}
         <button type="submit">ดูเงินเดือน</button>
     </form>
 
-    <?php if($salaryResult->num_rows > 0): ?>
+    <?php if($salaryResult && $salaryResult->num_rows > 0): ?>
     <table class="salary-table">
         <tr>
             <th>ช่วงเงินเดือน</th>
