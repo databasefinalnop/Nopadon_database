@@ -26,7 +26,7 @@ if ($row > 0) {
 
     <script>
         alert("ยินดีต้อนรับเข้าสู่ระบบ")
-        window.location = "home.php"
+        window.location = "user/home.php"
     </script>
 <?php } else {
 

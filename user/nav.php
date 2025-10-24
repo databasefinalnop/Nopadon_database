@@ -1,13 +1,9 @@
 <?php
 // nav.php
 $menu_items = [
-    ['title' => 'จัดการข้อมูลพนักงาน', 'link' => './employee.php', 'icon' => '👥'],
-    ['title' => 'จัดการเวลาเข้างาน', 'link' => './attendance.php', 'icon' => '⏰'],
-    ['title' => 'จัดการโอที', 'link' => './overtime.php', 'icon' => '💼'],
-    ['title' => 'คำนวณโบนัส', 'link' => './bonus.php', 'icon' => '🎁'],
-    ['title' => 'หักค่าประกัน', 'link' => './insurance.php', 'icon' => '🩺'],
-    ['title' => 'ดูรายงานสรุป', 'link' => './reports.php', 'icon' => '📊'],
-    ['title' => 'ตั้งค่าระบบ', 'link' => './settings.php', 'icon' => '⚙️'],
+    ['title' => 'โปรไฟล์', 'link' => 'profile.php', 'icon' => '👥'],
+    ['title' => 'ดูเงินเดือนย้อนหลัง', 'link' => 'payslip.php', 'icon' => '💵'],
+    ['title' => 'ส่งคำขอลา', 'link' => 'absence.php', 'icon' => '💼'],
     ['title' => 'ออกจากระบบ', 'link' => './logout.php', 'icon' => '🚪']
 ];
 ?>
