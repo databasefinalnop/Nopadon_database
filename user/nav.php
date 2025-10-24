@@ -1,10 +1,10 @@
 <?php
 // nav.php
 $menu_items = [
-    ['title' => 'โปรไฟล์', 'link' => 'profile.php', 'icon' => '👥'],
+    ['title' => 'หน้าหลัก', 'link' => 'profile.php', 'icon' => '👥'],
     ['title' => 'ดูเงินเดือนย้อนหลัง', 'link' => 'payslip.php', 'icon' => '💵'],
     ['title' => 'ส่งคำขอลา', 'link' => 'absence.php', 'icon' => '💼'],
-    ['title' => 'ออกจากระบบ', 'link' => './logout.php', 'icon' => '🚪']
+    ['title' => 'ออกจากระบบ', 'link' => '../logout.php', 'icon' => '🚪']
 ];
 ?>
 

@@ -2,17 +2,20 @@
 session_start();
 ob_start();
 
-if (empty($_SESSION['adminid'])) {
-    header("Location:index.php");
+if (empty($_SESSION['EmployeeID'])) {
+    header("Location:../index.php");
     exit();
 }
 
-include("../connect_db.php"); // เชื่อมต่อฐานข้อมูล
+$EmployeeID = $_SESSION['EmployeeID'];
 
-$adminid = $_SESSION['adminid'];
-$sql = "SELECT * FROM admin WHERE adminid = '$adminid'";
-$result = $conn->query($sql);
-$admin = $result->fetch_assoc();
+include("../connect_db.php");
+$sql = "SELECT e.*, d.DepartmentName 
+        FROM employee e 
+        LEFT JOIN department d ON e.DepartmentID = d.DepartmentID
+        WHERE EmployeeID = '$EmployeeID'";
+$rs = $conn->query($sql);
+$r = $rs->fetch_object();
 ?>
 
 <!doctype html>
@@ -118,14 +121,6 @@ $admin = $result->fetch_assoc();
             flex-wrap: wrap;
         }
 
-        .card img {
-            width: 180px;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 12px;
-            border: 2px solid var(--primary);
-        }
-
         .card-content {
             flex: 1;
             min-width: 250px;
@@ -186,11 +181,6 @@ $admin = $result->fetch_assoc();
                 margin-left: 0;
                 padding: 16px;
             }
-
-            .card {
-                flex-direction: column;
-                align-items: center;
-            }
         }
     </style>
 </head>
@@ -206,30 +196,38 @@ $admin = $result->fetch_assoc();
             <h1>โปรไฟล์ผู้ใช้งาน</h1>
             <div class="user-info">
                 ผู้ใช้งาน:
-                <a href="profile.php"><?= htmlspecialchars($admin['name']) ?></a>
+                <a href="profile.php"><?= htmlspecialchars($r->FirstName) ?> <?= htmlspecialchars($r->Lastname) ?></a>
             </div>
         </div>
 
         <div class="card">
-            <!-- รูปโปรไฟล์ -->
-            <img src="../uploads/<?= htmlspecialchars($admin['image'] ?? 'default.png') ?>" alt="โปรไฟล์ผู้ใช้งาน">
-
-            <!-- ข้อมูลโปรไฟล์ -->
             <div class="card-content">
                 <h2 class="card-title">ข้อมูลโปรไฟล์</h2>
                 <div class="info">
                     <label>ชื่อ-นามสกุล:</label>
-                    <div><?= htmlspecialchars($admin['name'] ?? '-') ?></div>
+                    <div><?= htmlspecialchars($r->FirstName) ?> <?= htmlspecialchars($r->Lastname) ?></div>
 
-                    <label>เบอร์โทรศัพท์:</label>
-                    <div><?= htmlspecialchars($admin['tel'] ?? '-') ?></div>
+                    <label>ตำแหน่ง:</label>
+                    <div><?= htmlspecialchars($r->Position ?? '-') ?></div>
 
-                    <label>ชื่อผู้ใช้:</label>
-                    <div><?= htmlspecialchars($admin['adminid'] ?? '-') ?></div>
+                    <label>แผนก:</label>
+                    <div><?= htmlspecialchars($r->DepartmentName ?? '-') ?></div>
+
+                    <label>วันเกิด:</label>
+                    <div><?= htmlspecialchars($r->birthday ?? '-') ?></div>
+
+                    <label>เงินเดือนฐาน:</label>
+                    <div><?= htmlspecialchars($r->BaseSalary ?? '-') ?></div>
+
+                    <label>เวลาเริ่มงาน:</label>
+                    <div><?= htmlspecialchars($r->Workstart ?? '-') ?></div>
+
+                    <label>เวลาสิ้นสุดงาน:</label>
+                    <div><?= htmlspecialchars($r->WorkEnd ?? '-') ?></div>
                 </div>
 
                 <div class="actions">
-                    <a href="home.php" class="btn secondary">กลับหน้าแรก</a>
+                    
                     <a href="profile_edit.php" class="btn">แก้ไขข้อมูล</a>
                 </div>
             </div>
